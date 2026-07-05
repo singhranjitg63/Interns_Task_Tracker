@@ -29,11 +29,9 @@ return new class extends Migration
 
             /**
              * ROLE COLUMN
-             * Drives all authorization decisions: middleware, policies, gates.
-             * team_lead → can manage interns, create/assign/review tasks
-             * intern    → can only view/submit their own assigned tasks
+             * Drives all authorization decisions: middleware, policies, gates.N
              */
-            $table->enum('role', ['team_lead', 'intern'])->index();
+            $table->foreignId('role_id')->constrained('roles')->restrictOnDelete();
 
             // Standard Laravel "remember me" token
             $table->rememberToken();
