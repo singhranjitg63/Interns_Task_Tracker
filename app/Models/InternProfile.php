@@ -8,37 +8,23 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
-/**
- * InternProfile Model
- */
 class InternProfile extends Model
 {
     use HasFactory;
     use SoftDeletes;
 
-    /**
-     * TABLE NAME
-     */
     protected $table = 'intern_profiles';
 
-    /**
-     * FILLABLE
-     * phone, joining_date, status are set via InternService.
-     * user_id is set programmatically when creating a profile for a user.
-     * @var list<string>
-     */
     protected $fillable = [
         'user_id',
         'phone',
         'joining_date',
         'status',
+        'profile_photo_path', // added for Module 8
     ];
 
-    /**
-     * CASTS
-     * joining_date → Carbon date instance for easy date formatting in Blade.
-    */
     protected function casts(): array
     {
         return [
@@ -54,11 +40,21 @@ class InternProfile extends Model
 
     /**
      * Check if this intern's account is inactive.
-     * Used by: Intern list page (badge color, row highlighting)
      */
     public function isInactive(): bool
     {
         return $this->status === 'inactive';
+    }
+
+    /**
+     * Public URL for the profile photo, or null if none uploaded yet.
+     * Used by the profile view instead of building the path manually.
+     */
+    public function profilePhotoUrl(): ?string
+    {
+        return $this->profile_photo_path
+            ? Storage::disk('public')->url($this->profile_photo_path)
+            : null;
     }
 
     // RELATIONSHIP: user (BelongsTo)

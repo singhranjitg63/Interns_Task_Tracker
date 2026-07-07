@@ -1,12 +1,26 @@
-@import 'tailwindcss';
+@import 'bootstrap/dist/css/bootstrap.min.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source "../**/*.blade.php";
-@source "../**/*.js";
-@source "../**/*.vue";
+/*
+ * InternTrack custom overrides.
+ * Kept minimal on purpose — Bootstrap 5 utility classes handle most
+ * layout/spacing; only app-specific tweaks (brand color, card shadows,
+ * status badges reused across modules) live here.
+ */
+:root {
+    --it-brand: #2563eb;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    background-color: #f8f9fb;
+}
+
+.navbar-brand-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.5rem;
+    background-color: var(--it-brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
 }
