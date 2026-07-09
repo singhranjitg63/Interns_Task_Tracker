@@ -10,6 +10,9 @@ use App\Repositories\ProfileRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 /**
  * ProfileController
@@ -37,43 +40,54 @@ class ProfileController extends Controller
     /**
      * GET /profile/edit — Edit Profile form.
      */
+   // Show current user's profile, eager-loading internProfile if intern
     public function edit(Request $request): View
     {
-        $user = $request->user();
-        $profile = $this->profiles->getProfile($user);
+        $user = $request->user()->load('internProfile');
 
-        return view('profile.edit', compact('user', 'profile'));
+        return view('profile.edit', compact('user'));
     }
 
-    /**
-     * PUT /profile — apply profile updates (name, phone, photo).
-     */
+    // Updates users (name/email) + intern_profiles (phone/image) together in one transaction
     public function update(UpdateProfileRequest $request): RedirectResponse
     {
-        $this->profiles->updateProfile(
-            $request->user(),
-            $request->validated(),
-            $request->file('photo'),
-        );
+        $user = $request->user();
+        $data = $request->validated();
 
-        return redirect()->route('profile.show')->with('success', 'Profile updated successfully.');
+        DB::transaction(function () use ($user, $data, $request) {
+            $user->update([
+                'name'  => $data['name'],
+                'email' => $data['email'],
+            ]);
+
+            // Only touch intern_profiles if this user is actually an intern
+            if ($user->isIntern()) {
+                $imagePath = $user->internProfile->image;
+
+                if ($request->hasFile('image')) {
+                    if ($imagePath) {
+                        Storage::disk('public')->delete($imagePath);
+                    }
+                    $imagePath = $request->file('image')->store('intern-photos', 'public');
+                }
+
+                $user->internProfile->update([
+                    'phone' => $data['phone'],
+                    'image' => $imagePath,
+                ]);
+            }
+        });
+
+        return redirect()->route('profile.edit')->with('success', 'Profile updated.');
     }
 
-    /**
-     * GET /profile/password — Change Password form.
-     */
-    public function editPassword(): View
-    {
-        return view('profile.password');
-    }
-
-    /**
-     * PUT /profile/password — apply the new password.
-     */
+    // Change password, requires current password to match (unchanged from before)
     public function updatePassword(ChangePasswordRequest $request): RedirectResponse
     {
-        $this->profiles->updatePassword($request->user(), $request->validated('password'));
+        $request->user()->update([
+            'password' => Hash::make($request->validated('password')),
+        ]);
 
-        return redirect()->route('profile.show')->with('success', 'Password changed successfully.');
+        return redirect()->route('profile.edit')->with('success', 'Password changed.');
     }
 }

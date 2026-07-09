@@ -5,35 +5,35 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-/**
- * UpdateProfileRequest
- * Validates the "Edit Profile" form. Only name, phone, and photo are
- * editable — joining_date/status/role are never accepted here.
- */
 class UpdateProfileRequest extends FormRequest
 {
-    // Always the logged-in user editing their own profile — no route param to check
     public function authorize(): bool
     {
-        return $this->user() !== null;
+        return true;
     }
 
+    // Phone required only for Intern (Team Lead has no phone field); email unique excluding self; image optional
     public function rules(): array
     {
+        $user = $this->user();
+
         return [
             'name'  => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:20'],
-            // §10: jpg, jpeg, png, webp — max 2MB
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => [$user->isIntern() ? 'required' : 'nullable', 'string', 'max:20'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'photo.mimes' => 'Profile photo must be a JPG, JPEG, PNG, or WEBP file.',
-            'photo.max'   => 'Profile photo must not exceed 2MB.',
+            'email.unique' => 'This email is already registered to another user.',
+            'phone.required' => 'Phone number is required.',
+            'image.mimes' => 'Photo must be a JPG or PNG.',
+            'image.max'   => 'Photo must not exceed 2MB.',
         ];
     }
 }

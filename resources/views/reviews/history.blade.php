@@ -1,4 +1,4 @@
-{{-- Review History — Team Lead sees all reviews, Intern sees only reviews on their own tasks --}}
+{{-- Review History — Team Lead only. Table style matches tasks/index and submissions list pages. --}}
 @extends('layouts.app')
 
 @section('title', 'Review History — InternTrack')
@@ -6,7 +6,7 @@
 @section('content')
     <h4 class="mb-3">Review History</h4>
 
-    {{-- Filter bar: decision + date range for everyone, intern dropdown for Team Lead only --}}
+    {{-- Filters: decision, intern, date range --}}
     <form method="GET" action="{{ route('reviews.index') }}" class="row g-2 mb-3">
         <div class="col-md-2">
             <select name="decision" class="form-select">
@@ -15,32 +15,25 @@
                 <option value="rejected" @selected(request('decision') === 'rejected')>Rejected</option>
             </select>
         </div>
-
-        @if ($user->isTeamLead())
-            <div class="col-md-3">
-                <select name="intern_id" class="form-select">
-                    <option value="">All Interns</option>
-                    @foreach ($interns as $intern)
-                        <option value="{{ $intern->user_id }}" @selected((int) request('intern_id') === $intern->user_id)>
-                            {{ $intern->user->name }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-        @endif
-
-        <div class="col-md-2">
-            <input type="date" name="date_from" value="{{ request('date_from') }}" class="form-control" placeholder="From">
+        <div class="col-md-3">
+            <select name="intern_id" class="form-select">
+                <option value="">All Interns</option>
+                @foreach ($interns as $intern)
+                    <option value="{{ $intern->user_id }}" @selected((int) request('intern_id') === $intern->user_id)>
+                        {{ $intern->user->name }}
+                    </option>
+                @endforeach
+            </select>
         </div>
         <div class="col-md-2">
-            <input type="date" name="date_to" value="{{ request('date_to') }}" class="form-control" placeholder="To">
+            <input type="date" name="from" value="{{ request('from') }}" class="form-control" placeholder="From">
         </div>
-
         <div class="col-md-2">
-            <button type="submit" class="btn btn-outline-secondary w-100">Filter</button>
+            <input type="date" name="to" value="{{ request('to') }}" class="form-control" placeholder="To">
         </div>
-        <div class="col-md-1">
-            <a href="{{ route('reviews.index') }}" class="btn btn-outline-danger w-100">Reset</a>
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-outline-secondary flex-fill">Filter</button>
+            <a href="{{ route('reviews.index') }}" class="btn btn-outline-danger">Reset</a>
         </div>
     </form>
 
@@ -50,9 +43,7 @@
                 <thead class="table-light">
                     <tr>
                         <th>Task</th>
-                        @if ($user->isTeamLead())
-                            <th>Intern</th>
-                        @endif
+                        <th>Intern</th>
                         <th>Decision</th>
                         <th>Review Comment</th>
                         <th>Rejection Reason</th>
@@ -65,31 +56,22 @@
                     @forelse ($reviews as $review)
                         <tr>
                             <td>{{ $review->task->title }}</td>
-                            @if ($user->isTeamLead())
-                                <td>{{ $review->task->assignedIntern->name }}</td>
-                            @endif
+                            <td>{{ $review->task->assignedIntern->name }}</td>
                             <td>
-                                @if ($review->isApproved())
-                                    <span class="badge bg-success">Approved</span>
-                                @else
-                                    <span class="badge bg-danger">Rejected</span>
-                                @endif
+                                <span class="badge {{ $review->isApproved() ? 'bg-success' : 'bg-danger' }}">
+                                    {{ ucfirst($review->decision) }}
+                                </span>
                             </td>
-                            <td>{{ $review->review_comment ?? '—' }}</td>
-                            <td class="text-danger small">{{ $review->rejection_reason ?? '—' }}</td>
+                            <td>{{ $review->review_comment ?: '—' }}</td>
+                            <td class="text-danger">{{ $review->rejection_reason ?: '—' }}</td>
                             <td>{{ $review->reviewer->name }}</td>
                             <td>{{ $review->reviewed_at->format('d M Y, h:i A') }}</td>
                             <td class="text-end">
-                                <a href="{{ route($user->isTeamLead() ? 'tasks.show' : 'my-tasks.show', $review->task) }}"
-                                   class="btn btn-sm btn-outline-secondary">View Task</a>
+                                <a href="{{ route('tasks.show', $review->task) }}" class="btn btn-sm btn-outline-secondary">View Task</a>
                             </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="{{ $user->isTeamLead() ? 8 : 7 }}" class="text-center text-muted py-4">
-                                No reviews found.
-                            </td>
-                        </tr>
+                        <tr><td colspan="8" class="text-center text-muted py-4">No reviews found.</td></tr>
                     @endforelse
                 </tbody>
             </table>

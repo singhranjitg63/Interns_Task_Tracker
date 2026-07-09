@@ -17,12 +17,13 @@ class InternProfile extends Model
 
     protected $table = 'intern_profiles';
 
+    // image added for Module 2 photo support
     protected $fillable = [
         'user_id',
         'phone',
         'joining_date',
         'status',
-        'profile_photo_path', // added for Module 8
+        'image',
     ];
 
     protected function casts(): array
@@ -32,46 +33,45 @@ class InternProfile extends Model
         ];
     }
 
-    // Check if this intern's account is active.
     public function isActive(): bool
     {
         return $this->status === 'active';
     }
 
-    /**
-     * Check if this intern's account is inactive.
-     */
     public function isInactive(): bool
     {
         return $this->status === 'inactive';
     }
 
-    /**
-     * Public URL for the profile photo, or null if none uploaded yet.
-     * Used by the profile view instead of building the path manually.
-     */
-    public function profilePhotoUrl(): ?string
-    {
-        return $this->profile_photo_path
-            ? Storage::disk('public')->url($this->profile_photo_path)
-            : null;
-    }
-
-    // RELATIONSHIP: user (BelongsTo)
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    // SCOPE: active
+    // Returns the stored photo URL, or a ui-avatars.com placeholder generated from the linked user's name
+    public function imageUrl(): string
+    {
+        if ($this->image) {
+            return Storage::url($this->image);
+        }
+
+        $name = urlencode($this->user?->name ?? 'Intern');
+
+        return "https://ui-avatars.com/api/?name={$name}&background=6c757d&color=fff";
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
     }
 
-    // SCOPE: inactive
     public function scopeInactive($query)
     {
         return $query->where('status', 'inactive');
     }
+    // Alias for imageUrl() — matches the method name used in layouts/app.blade.php
+public function profilePhotoUrl(): string
+{
+    return $this->imageUrl();
+}
 }

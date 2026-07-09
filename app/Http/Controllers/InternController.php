@@ -20,9 +20,7 @@ use Illuminate\View\View;
  */
 class InternController extends Controller
 {
-    public function __construct(protected InternRepository $interns)
-    {
-    }
+    public function __construct(protected InternRepository $interns) {}
 
     /**
      * GET /interns
@@ -55,13 +53,13 @@ class InternController extends Controller
      * POST /interns
      * Validate via StoreInternRequest, then create through the repository.
      */
+    // replace store() with:
+    // Validate via StoreInternRequest, create via repository, passing the uploaded image through
     public function store(StoreInternRequest $request): RedirectResponse
     {
-        $this->interns->create($request->validated());
+        $this->interns->create($request->validated(), $request->file('image'));
 
-        return redirect()
-            ->route('interns.index')
-            ->with('success', 'Intern added successfully.');
+        return redirect()->route('interns.index')->with('success', 'Intern added successfully.');
     }
 
     /**
@@ -90,13 +88,13 @@ class InternController extends Controller
      * PUT/PATCH /interns/{intern}
      * Validate via UpdateInternRequest, then update through the repository.
      */
+    // replace update() with:
+    // Validate via UpdateInternRequest, update via repository, passing the uploaded image through
     public function update(UpdateInternRequest $request, InternProfile $intern): RedirectResponse
     {
-        $this->interns->update($intern, $request->validated());
+        $this->interns->update($intern, $request->validated(), $request->file('image'));
 
-        return redirect()
-            ->route('interns.index')
-            ->with('success', 'Intern details updated.');
+        return redirect()->route('interns.index')->with('success', 'Intern details updated.');
     }
 
     /**

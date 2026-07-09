@@ -48,7 +48,7 @@
                 <tbody>
                     @forelse ($interns as $intern)
                         <tr>
-                            <td>{{ $intern->user->name }}</td>
+                            <td><x-user-avatar :user="$intern->user" /></td>
                             <td>{{ $intern->user->email }}</td>
                             <td>{{ $intern->phone }}</td>
                             <td>{{ $intern->joining_date->format('d M Y') }}</td>

@@ -32,8 +32,8 @@ class UserSeeder extends Seeder
 
             $interns = [
                 [
-                    'name' => 'Rahul Sharma',
-                    'email' => 'intern1@internship.test',
+                    'name' => 'amandeep',
+                    'email' => 'aman@gmail.com',
                     'phone' => '9876500001',
                     'joining_date' => now()->subMonths(2)->toDateString(),
                     'status' => 'active',

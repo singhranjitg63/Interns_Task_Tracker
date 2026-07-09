@@ -8,26 +8,14 @@ use App\Models\InternProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-/**
- * StoreInternRequest
- * Validates the "Add Intern" form (doc §3.2 field table).
- */
 class StoreInternRequest extends FormRequest
 {
-    /**
-     * Only a Team Lead may submit this request.
-     * Delegates to InternPolicy@create so the rule lives in one place.
-     */
     public function authorize(): bool
     {
         return $this->user()->can('create', InternProfile::class);
     }
 
-    /**
-     * §3.2 table: Name required, Email required/valid/unique,
-     * Phone required, Joining Date required date, Status Active/Inactive.
-     * Email is checked against users.email since each intern gets a User account.
-     */
+    // image added for Module 2 photo support
     public function rules(): array
     {
         return [
@@ -36,19 +24,17 @@ class StoreInternRequest extends FormRequest
             'phone'        => ['required', 'string', 'max:20'],
             'joining_date' => ['required', 'date'],
             'status'       => ['required', Rule::in(['active', 'inactive'])],
+            'image'        => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 
-    /**
-     * Friendly, specific messages per §11 ("clear and user-friendly" validation).
-     */
     public function messages(): array
     {
         return [
             'email.unique' => 'This email is already registered to another user.',
             'status.in'    => 'Status must be Active or Inactive.',
+            'image.mimes'  => 'Photo must be a JPG or PNG.',
+            'image.max'    => 'Photo must not exceed 2MB.',
         ];
     }
 }
-
-

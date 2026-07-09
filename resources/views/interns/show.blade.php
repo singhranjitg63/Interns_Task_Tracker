@@ -11,6 +11,9 @@
 
     <div class="card">
         <div class="card-body">
+            <div class="mb-4">
+    <x-user-avatar :user="$intern->user" :size="100" :show-name="false" />
+</div>
             <dl class="row mb-0">
                 <dt class="col-sm-3">Name</dt>
                 <dd class="col-sm-9">{{ $intern->user->name }}</dd>

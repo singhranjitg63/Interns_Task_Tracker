@@ -89,6 +89,13 @@
                         Reports
                     </a>
                 </li>
+                  {{-- NEW: Reviews — visible to both Team Lead and Intern --}}
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('reviews.*') ? 'active' : 'text-dark' }}"
+                        href="{{ route('reviews.index') }}">
+                        Reviews
+                    </a>
+                </li>
                 @else
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('my-tasks.*') ? 'active' : 'text-dark' }}"
@@ -104,11 +111,10 @@
                         Submissions
                     </a>
                 </li>
-                {{-- NEW: Reviews — visible to both Team Lead and Intern --}}
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('reviews.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('reviews.index') }}">
-                        Reviews
+                    <a class="nav-link {{ request()->routeIs('comments.*') ? 'active' : 'text-dark' }}"
+                        href="{{ route('comments.index') }}">
+                        Comments
                     </a>
                 </li>
                 {{-- Profile — visible to both Team Lead and Intern --}}
