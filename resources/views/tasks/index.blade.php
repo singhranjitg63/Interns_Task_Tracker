@@ -116,5 +116,5 @@
         </div>
     </div>
 
-    <div class="mt-3">{{ $tasks->links() }}</div>
+    <div class="mt-3">{{ $tasks->links('pagination::bootstrap-5') }}</div>
 @endsection

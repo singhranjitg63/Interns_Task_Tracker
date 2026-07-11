@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'InternTrack')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link href="{{ asset('css/layout.css') }}" rel="stylesheet">
+    {{-- Bootstrap Icons — CDN only, no npm install needed --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
 
 <body class="bg-light">
@@ -23,7 +26,6 @@
         <div class="ms-auto d-flex align-items-center gap-3">
             <div class="dropdown">
                 <button class="btn btn-light d-flex align-items-center gap-2 border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    {{-- Photo avatar if uploaded (Module 8), otherwise initials fallback --}}
                     @if (auth()->user()->internProfile?->profilePhotoUrl())
                     <img src="{{ auth()->user()->internProfile->profilePhotoUrl() }}" alt="avatar"
                         class="rounded-circle object-fit-cover" style="width:2rem;height:2rem;">
@@ -40,16 +42,12 @@
                     </span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li>
-                        <a href="{{ route('profile.show') }}" class="dropdown-item">My Profile</a>
-                    </li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
+                    <li><a href="{{ route('profile.show') }}" class="dropdown-item"><i class="bi bi-person-circle me-2"></i>My Profile</a></li>
+                    <li><hr class="dropdown-divider"></li>
                     <li>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="dropdown-item">Logout</button>
+                            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
                         </form>
                     </li>
                 </ul>
@@ -57,80 +55,94 @@
         </div>
     </nav>
 
-    <div class="d-flex">
-        <aside class="bg-white border-end vh-100 sticky-top" style="width: 240px; top: 0;">
-
-            <ul class="nav nav-pills flex-column px-2 gap-1">
+       <div class="d-flex">
+    <aside class="app-sidebar bg-white border-end vh-100 sticky-top" style="top: 0;">
+            <ul class="nav nav-pills flex-column px-2 gap-1 mt-2">
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : 'text-dark' }}"
+                    <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('dashboard') ? 'active' : 'text-dark' }}"
                         href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}">
-                        Dashboard
+                        <i class="bi bi-speedometer2"></i> Dashboard
                     </a>
                 </li>
+
                 <div class="px-2 pt-2 pb-1 text-uppercase text-muted small fw-semibold">
                     {{ auth()->user()->isTeamLead() ? 'Team Lead' : 'Intern' }}
                 </div>
+
                 @if (auth()->user()->isTeamLead())
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('interns.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('interns.index') }}">
-                        Interns
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('tasks.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('tasks.index') }}">
-                        Tasks
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('reports.index') }}">
-                        Reports
-                    </a>
-                </li>
-                  {{-- NEW: Reviews — visible to both Team Lead and Intern --}}
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('reviews.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('reviews.index') }}">
-                        Reviews
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('interns.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('interns.index') }}">
+                            <i class="bi bi-people"></i> Interns
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('tasks.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('tasks.index') }}">
+                            <i class="bi bi-list-task"></i> Tasks
+                        </a>
+                    </li>
+
+                    {{-- Reports — not built yet; guarded so it won't crash the sidebar --}}
+                    @if (Route::has('reports.index'))
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('reports.*') ? 'active' : 'text-dark' }}"
+                                href="{{ route('reports.index') }}">
+                                <i class="bi bi-bar-chart"></i> Reports
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- Reviews — Team Lead only (see fix from earlier: intern must not see or access this) --}}
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('reviews.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('reviews.index') }}">
+                            <i class="bi bi-clipboard-check"></i> Reviews
+                        </a>
+                    </li>
                 @else
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('my-tasks.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('my-tasks.index') }}">
-                        My Tasks
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('my-tasks.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('my-tasks.index') }}">
+                            <i class="bi bi-card-checklist"></i> My Tasks
+                        </a>
+                    </li>
                 @endif
-                {{-- NEW: Submissions — visible to both Team Lead and Intern --}}
+
+                {{-- Submissions index — not built yet (only store/show/download exist); guarded --}}
+                @if (Route::has('task-submissions.index'))
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('task-submissions.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('task-submissions.index') }}">
+                            <i class="bi bi-upload"></i> Submissions
+                        </a>
+                    </li>
+                @endif
+
+                {{-- Comments index — not built as a standalone page (needs a {task}); guarded --}}
+                @if (Route::has('comments.index'))
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('comments.*') ? 'active' : 'text-dark' }}"
+                            href="{{ route('comments.index') }}">
+                            <i class="bi bi-chat-dots"></i> Comments
+                        </a>
+                    </li>
+                @endif
+
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('task-submissions.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('task-submissions.index') }}">
-                        Submissions
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('comments.*') ? 'active' : 'text-dark' }}"
-                        href="{{ route('comments.index') }}">
-                        Comments
-                    </a>
-                </li>
-                {{-- Profile — visible to both Team Lead and Intern --}}
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : 'text-dark' }}"
+                    <a class="nav-link d-flex align-items-center gap-2 {{ request()->routeIs('profile.*') ? 'active' : 'text-dark' }}"
                         href="{{ route('profile.show') }}">
-                        Profile
+                        <i class="bi bi-person"></i> Profile
                     </a>
                 </li>
             </ul>
-        </aside>
+      
 
-        <main class="flex-grow-1 p-4">
-            @yield('content')
-        </main>
-    </div>
+         </aside>
+    <main class="app-main flex-grow-1 p-4">
+        @yield('content')
+    </main>
+</div>
 </body>
 
 </html>

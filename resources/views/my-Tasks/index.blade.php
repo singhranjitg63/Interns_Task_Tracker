@@ -32,7 +32,7 @@
                 </thead>
                 <tbody>
                     @forelse ($tasks as $task)
-                        <tr class="{{ $task->isOverdue() ? 'table-danger' : '' }}">
+                        <tr>
                             <td>
                                 <a href="{{ route('my-tasks.show', $task) }}" class="text-decoration-none">{{ $task->title }}</a>
                             </td>
@@ -66,5 +66,5 @@
         </div>
     </div>
 
-    <div class="mt-3">{{ $tasks->links() }}</div>
+    <div class="mt-3">{{ $tasks->links('pagination::bootstrap-5') }}</div>
 @endsection

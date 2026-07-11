@@ -22,9 +22,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ProfileController extends Controller
 {
-    public function __construct(protected ProfileRepository $profiles)
-    {
-    }
+    public function __construct(protected ProfileRepository $profiles) {}
 
     /**
      * GET /profile — Profile Details page.
@@ -40,7 +38,7 @@ class ProfileController extends Controller
     /**
      * GET /profile/edit — Edit Profile form.
      */
-   // Show current user's profile, eager-loading internProfile if intern
+    // Show current user's profile, eager-loading internProfile if intern
     public function edit(Request $request): View
     {
         $user = $request->user()->load('internProfile');
@@ -79,6 +77,11 @@ class ProfileController extends Controller
         });
 
         return redirect()->route('profile.edit')->with('success', 'Profile updated.');
+    }
+    // GET /profile/password — dedicated "Change Password" page (separate from profile.edit)
+    public function editPassword(Request $request): View
+    {
+        return view('profile.password', ['user' => $request->user()]);
     }
 
     // Change password, requires current password to match (unchanged from before)

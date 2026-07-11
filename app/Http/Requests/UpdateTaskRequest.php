@@ -10,44 +10,145 @@ use Illuminate\Validation\Rule;
 
 /**
  * UpdateTaskRequest
- * Same field rules as StoreTaskRequest. Authorization additionally blocks
- * edits once the task is approved, via TaskPolicy@update + isEditable().
+ *
+ * This Request class is responsible for:
+ * 1. Checking whether the logged-in user is allowed to update the task.
+ * 2. Validating all form input before the controller executes.
+ *
+ * If validation fails, Laravel automatically redirects back
+ * with validation errors.
  */
 class UpdateTaskRequest extends FormRequest
 {
+    /**
+     * Determine whether the current user can update this task.
+     *
+     * Laravel automatically gets the Task model from the route
+     * using Route Model Binding.
+     *
+     * Example:
+     * Route::put('/tasks/{task}', ...)
+     *
+     * The TaskPolicy@update() method is called here.
+     *
+     * Returns:
+     * true  = User is authorized
+     * false = Laravel returns 403 Forbidden
+     */
     public function authorize(): bool
     {
-        /** @var Task $task route-model-bound as {task} */
+        /** @var Task $task */
         $task = $this->route('task');
 
+        // Check TaskPolicy update permission
         return $this->user()->can('update', $task);
     }
 
+    /**
+     * Validation rules for updating a task.
+     *
+     * These rules run automatically before the controller method.
+     */
     public function rules(): array
     {
         return [
-            'title'               => ['required', 'string', 'max:255'],
-            'description'         => ['required', 'string'],
-            'assigned_intern_id'  => [
+
+            // Task title is required
+            'title' => [
                 'required',
-                'integer',
-                Rule::exists('intern_profiles', 'user_id')->where('status', 'active'),
+                'string',
+                'max:255',
             ],
-            'priority'            => ['required', Rule::in([
-                Task::PRIORITY_LOW, Task::PRIORITY_MEDIUM, Task::PRIORITY_HIGH,
-            ])],
-            'deadline'            => ['required', 'date', 'after_or_equal:today'],
-            'attachment'          => ['nullable', 'file', 'mimes:pdf,doc,docx,png,jpg', 'max:5120'],
+
+            // Task description is required
+            'description' => [
+                'required',
+                'string',
+            ],
+
+            // Assigned intern
+            'assigned_intern_id' => [
+
+                // Required field
+                'required',
+
+                // Must be an integer
+                'integer',
+
+                // Must exist in intern_profiles table
+                // Only active interns can be selected
+                Rule::exists('intern_profiles', 'user_id')
+                    ->where('status', 'active'),
+            ],
+
+            // Task priority
+            'priority' => [
+
+                'required',
+
+                // Only allow predefined priority values
+                Rule::in([
+                    Task::PRIORITY_LOW,
+                    Task::PRIORITY_MEDIUM,
+                    Task::PRIORITY_HIGH,
+                ]),
+            ],
+
+            // Deadline
+            'deadline' => [
+
+                'required',
+
+                // Must be a valid date
+                'date',
+
+                // Cannot be a past date
+                'after_or_equal:today',
+            ],
+
+            // Optional attachment
+            'attachment' => [
+
+                // File is optional
+                'nullable',
+
+                // Must be an uploaded file
+                'file',
+
+                // Allowed file formats
+                'mimes:pdf,doc,docx,png,jpg',
+
+                // Maximum size: 5120 KB (5 MB)
+                'max:5120',
+            ],
         ];
     }
 
+    /**
+     * Custom validation error messages.
+     *
+     * These messages replace Laravel's default messages
+     * for a better user experience.
+     */
     public function messages(): array
     {
         return [
-            'assigned_intern_id.exists' => 'Please select an active intern to assign this task to.',
-            'deadline.after_or_equal'   => 'Deadline must be today or a future date.',
-            'attachment.mimes'          => 'Attachment must be a PDF, DOC, DOCX, PNG, or JPG file.',
-            'attachment.max'            => 'Attachment must not exceed 5MB.',
+
+            // Invalid intern selection
+            'assigned_intern_id.exists' =>
+                'Please select an active intern to assign this task to.',
+
+            // Invalid deadline
+            'deadline.after_or_equal' =>
+                'Deadline must be today or a future date.',
+
+            // Invalid file type
+            'attachment.mimes' =>
+                'Attachment must be a PDF, DOC, DOCX, PNG, or JPG file.',
+
+            // File size exceeded
+            'attachment.max' =>
+                'Attachment must not exceed 5MB.',
         ];
     }
 }

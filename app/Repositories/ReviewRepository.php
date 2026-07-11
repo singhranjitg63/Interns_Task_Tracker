@@ -24,40 +24,40 @@ class ReviewRepository
      * @param array{decision?:string,intern_id?:int,date_from?:string,date_to?:string} $filters
      */
     // Returns paginated review history: Team Lead sees all reviews, Intern (if ever reused) is auto-scoped to their own tasks.
-// Filters: decision (approved/rejected), reviewer_id, and a reviewed_at date range — all via existing model scopes.
-public function getReviewHistory($user, array $filters = [], int $perPage = 10)
-{
-    $query = TaskReview::query()->with(['task.assignedIntern', 'reviewer']);
+    // Filters: decision (approved/rejected), reviewer_id, and a reviewed_at date range — all via existing model scopes.
+    public function getReviewHistory($user, array $filters = [], int $perPage = 10)
+    {
+        $query = TaskReview::query()->with(['task.assignedIntern', 'reviewer']);
 
-    // Access scoping: Team Lead sees everything; Intern (kept for reuse) only sees reviews on their own tasks.
-    if ($user->isIntern()) {
-        $query->whereHas('task', fn ($q) => $q->forIntern($user->id));
+        // Access scoping: Team Lead sees everything; Intern (kept for reuse) only sees reviews on their own tasks.
+        if ($user->isIntern()) {
+            $query->whereHas('task', fn($q) => $q->forIntern($user->id));
+        }
+
+        if (! empty($filters['decision']) && $filters['decision'] === TaskReview::DECISION_APPROVED) {
+            $query->approved();
+        } elseif (! empty($filters['decision']) && $filters['decision'] === TaskReview::DECISION_REJECTED) {
+            $query->rejected();
+        }
+
+        if (! empty($filters['reviewer_id'])) {
+            $query->byReviewer((int) $filters['reviewer_id']);
+        }
+
+        if (! empty($filters['intern_id'])) {
+            $query->whereHas('task', fn($q) => $q->forIntern((int) $filters['intern_id']));
+        }
+
+        if (! empty($filters['from'])) {
+            $query->whereDate('reviewed_at', '>=', $filters['from']);
+        }
+
+        if (! empty($filters['to'])) {
+            $query->whereDate('reviewed_at', '<=', $filters['to']);
+        }
+
+        return $query->latest('reviewed_at')->paginate($perPage)->withQueryString();
     }
-
-    if (! empty($filters['decision']) && $filters['decision'] === TaskReview::DECISION_APPROVED) {
-        $query->approved();
-    } elseif (! empty($filters['decision']) && $filters['decision'] === TaskReview::DECISION_REJECTED) {
-        $query->rejected();
-    }
-
-    if (! empty($filters['reviewer_id'])) {
-        $query->byReviewer((int) $filters['reviewer_id']);
-    }
-
-    if (! empty($filters['intern_id'])) {
-        $query->whereHas('task', fn ($q) => $q->forIntern((int) $filters['intern_id']));
-    }
-
-    if (! empty($filters['from'])) {
-        $query->whereDate('reviewed_at', '>=', $filters['from']);
-    }
-
-    if (! empty($filters['to'])) {
-        $query->whereDate('reviewed_at', '<=', $filters['to']);
-    }
-
-    return $query->latest('reviewed_at')->paginate($perPage)->withQueryString();
-}
     /**
      * Create the review record and flip the task status to match the decision.
      * §3.5: approve → Task::STATUS_APPROVED (read-only from then on via isApproved());

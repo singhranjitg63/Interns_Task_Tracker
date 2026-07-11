@@ -80,6 +80,6 @@
     </div>
 
     <div class="mt-3">
-        {{ $interns->links() }}
+        {{ $interns->links('pagination::bootstrap-5') }}
     </div>
 @endsection

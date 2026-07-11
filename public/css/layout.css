@@ -1,0 +1,19 @@
+/* pagination  */
+.w-5.h-5 {
+    width: 25px
+}
+
+.flex.gap-2 {
+    display: none;
+}
+/* Sidebar: fixed width always, never shrinks to make room for wide page content */
+.app-sidebar {
+    width: 240px;
+    flex: 0 0 240px; /* grow:0 shrink:0 basis:240px — the real fix */
+}
+
+/* Main content: allowed to scroll its own overflow instead of squeezing the sidebar */
+.app-main {
+    min-width: 0;      /* overrides flexbox's default min-width:auto */
+    overflow-x: auto;  /* wide tables scroll inside main, not the whole page */
+}

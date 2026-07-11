@@ -26,9 +26,6 @@
             </select>
         </div>
         <div class="col-md-2">
-            <input type="date" name="from" value="{{ request('from') }}" class="form-control" placeholder="From">
-        </div>
-        <div class="col-md-2">
             <input type="date" name="to" value="{{ request('to') }}" class="form-control" placeholder="To">
         </div>
         <div class="col-md-3 d-flex gap-2">
@@ -54,29 +51,36 @@
                 </thead>
                 <tbody>
                     @forelse ($reviews as $review)
-                        <tr>
-                            <td>{{ $review->task->title }}</td>
-                            <td>{{ $review->task->assignedIntern->name }}</td>
-                            <td>
-                                <span class="badge {{ $review->isApproved() ? 'bg-success' : 'bg-danger' }}">
-                                    {{ ucfirst($review->decision) }}
-                                </span>
-                            </td>
-                            <td>{{ $review->review_comment ?: '—' }}</td>
-                            <td class="text-danger">{{ $review->rejection_reason ?: '—' }}</td>
-                            <td>{{ $review->reviewer->name }}</td>
-                            <td>{{ $review->reviewed_at->format('d M Y, h:i A') }}</td>
-                            <td class="text-end">
-                                <a href="{{ route('tasks.show', $review->task) }}" class="btn btn-sm btn-outline-secondary">View Task</a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="8" class="text-center text-muted py-4">No reviews found.</td></tr>
-                    @endforelse
+    <tr>
+        <td>
+            {{-- guard: task may be null if withTrashed still can't find it (e.g. force-deleted) --}}
+            {{ $review->task?->title ?? 'Task deleted' }}
+        </td>
+        <td>{{ $review->task?->assignedIntern?->name ?? '—' }}</td>
+        <td>
+            <span class="badge {{ $review->isApproved() ? 'bg-success' : 'bg-danger' }}">
+                {{ ucfirst($review->decision) }}
+            </span>
+        </td>
+        <td>{{ $review->review_comment ?: '—' }}</td>
+        <td class="text-danger">{{ $review->rejection_reason ?: '—' }}</td>
+        <td>{{ $review->reviewer->name }}</td>
+        <td>{{ $review->reviewed_at->format('d M Y, h:i A') }}</td>
+        <td class="text-end">
+            @if ($review->task)
+                <a href="{{ route('tasks.show', $review->task) }}" class="btn btn-sm btn-outline-secondary">View Task</a>
+            @else
+                <span class="text-muted small">N/A</span>
+            @endif
+        </td>
+    </tr>
+@empty
+    <tr><td colspan="8" class="text-center text-muted py-4">No reviews found.</td></tr>
+@endforelse
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="mt-3">{{ $reviews->links() }}</div>
+    <div class="mt-3">{{ $reviews->links('pagination::bootstrap-5') }}</div>
 @endsection

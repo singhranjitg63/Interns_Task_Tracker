@@ -54,5 +54,5 @@
         </div>
     </div>
 
-    <div class="mt-3">{{ $interns->links() }}</div>
+    <div class="mt-3">{{ $interns->links('pagination::bootstrap-5') }}</div>
 @endsection

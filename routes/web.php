@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 | Guest routes — login only
 |--------------------------------------------------------------------------
 */
+
 Route::middleware('guest')
     ->controller(AuthController::class)
     ->group(function () {
@@ -105,5 +106,4 @@ Route::middleware(['auth', 'role:intern'])->group(function () {
     Route::get('my-tasks/{task}', [InternTaskController::class, 'show'])->name('my-tasks.show');
     Route::patch('my-tasks/{task}/start', [InternTaskController::class, 'start'])->name('my-tasks.start');
     Route::post('my-tasks/{task}/submissions', [TaskSubmissionController::class, 'store'])->name('task-submissions.store');
-    });
-    
+});
